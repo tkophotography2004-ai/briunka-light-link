@@ -2758,3 +2758,10 @@ a[href="join-ecosystem.html"] {
     visibility: hidden !important;
     pointer-events: none !important;
 }
+/* Live Only Showcase (TikTok LIVE submissions) - distinct from Get Showcased */
+.live-cta { border-color: rgba(255, 92, 92, 0.55); background: linear-gradient(135deg, rgba(48, 12, 14, 0.95), rgba(11, 11, 13, 0.96)); box-shadow: 0 0 36px rgba(255, 70, 70, 0.14); }
+.live-cta:hover { border-color: rgba(255, 110, 110, 0.8); }
+.live-cta .skool-cta-icon { background: rgba(255, 70, 70, 0.16); border-color: rgba(255, 92, 92, 0.45); color: #ff7a7a; }
+.live-pill { display: inline-flex; align-items: center; gap: 0.3em; padding: 0.15em 0.55em; margin-right: 0.4em; border-radius: 999px; background: #e5383b; color: #fff; font-weight: 700; letter-spacing: 0.14em; }
+.live-pill i { width: 0.5em; height: 0.5em; border-radius: 50%; background: #fff; animation: livePulse 1.4s ease-in-out infinite; }
+@keyframes livePulse { 50% { opacity: 0.3; } }
