@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GenSparks — AI Nominations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: oklch(0.155 0.008 60);
+    --bg2: oklch(0.19 0.009 60);
+    --line: oklch(0.32 0.01 60);
+    --fg: oklch(0.96 0.008 80);
+    --mute: oklch(0.70 0.012 70);
+    --dim: oklch(0.52 0.012 70);
+    --spark: oklch(0.80 0.16 62);
+    --spark-ink: oklch(0.20 0.03 60);
+    --serif: 'Instrument Serif', Georgia, serif;
+    --sans: 'Geist', ui-sans-serif, sans-serif;
+    --mono: 'Geist Mono', ui-monospace, monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  .wrap{max-width:1320px;margin:0 auto;padding:0 40px}
+  .mono{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+  .spark{display:inline-block;width:1em;height:1em;background:var(--spark);
+    clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
+
+  /* NAV */
+  nav{position:sticky;top:0;z-index:20;background:color-mix(in oklch,var(--bg) 82%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:border-color .3s}
+  nav.scrolled{border-color:var(--line)}
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:18px;letter-spacing:-.01em}
+  .brand .spark{font-size:18px}
+  .lockup{display:flex;align-items:center;gap:14px}
+  .lockup .x{color:var(--dim);font-size:15px}
+  .lockup .partner{font-family:var(--serif);font-style:italic;font-size:21px;letter-spacing:-.005em;color:var(--fg);line-height:1}
+  .collab-tag{color:var(--mute);padding-left:16px;margin-left:6px;border-left:1px solid var(--line)}
+  .collab-band{display:grid;grid-template-columns:auto 1fr auto;gap:48px;align-items:center;padding:56px 0;border-bottom:1px solid var(--line)}
+  .collab-band .names{font-family:var(--serif);font-size:clamp(34px,4vw,56px);line-height:1;letter-spacing:-.015em;display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+  .collab-band .names i{color:var(--spark)}
+  .collab-band .names .x{color:var(--dim);font-size:.6em}
+  .collab-band p{color:var(--mute);max-width:40ch;justify-self:end;text-wrap:pretty}
+  .cat.cat-other{grid-column:1 / -1;min-height:0;flex-direction:row;align-items:center;gap:40px;background:linear-gradient(90deg,oklch(0.80 0.16 62 / .07),transparent 60%)}
+  .cat.cat-other .cat-top{flex-direction:column;align-items:flex-start;gap:10px}
+  .cat.cat-other .cat-foot{flex:1;align-items:center}
+  .cat.cat-other h3{font-size:56px}
+  .cat.cat-other h3 em{color:var(--spark)}
+  .other-field{display:none}
+  .other-field.on{display:flex;animation:fadeIn .4s}
+  .nav-links{display:flex;gap:32px;align-items:center;color:var(--mute);font-size:15px}
+  .nav-links a:hover{color:var(--fg)}
+  .btn{display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 22px;border-radius:999px;font-weight:500;font-size:15px;transition:transform .2s, background .2s, color .2s}
+  .btn-spark{background:var(--spark);color:var(--spark-ink)}
+  .btn-spark:hover{transform:translateY(-1px);background:oklch(0.85 0.15 66)}
+  .btn-ghost{border:1px solid var(--line);color:var(--fg)}
+  .btn-ghost:hover{border-color:var(--mute)}
+  .nav-links .btn{height:40px;color:var(--spark-ink)}
+
+  /* HERO */
+  .hero{position:relative;padding:96px 0 72px;overflow:hidden}
+  .hero::before{content:"";position:absolute;inset:-20% -10% auto auto;width:900px;height:900px;border-radius:50%;
+    background:radial-gradient(closest-side,oklch(0.80 0.16 62 / .14),transparent 70%);pointer-events:none}
+  .eyebrow{display:inline-flex;align-items:center;gap:10px;color:var(--spark);margin-bottom:36px}
+  .eyebrow .dot{width:8px;height:8px;border-radius:50%;background:var(--spark);box-shadow:0 0 0 0 oklch(0.80 0.16 62 / .6);animation:pulse 2s infinite}
+  @keyframes pulse{70%{box-shadow:0 0 0 10px oklch(0.80 0.16 62 / 0)}100%{box-shadow:0 0 0 0 oklch(0.80 0.16 62 / 0)}}
+  h1{font-family:var(--serif);font-weight:400;font-size:clamp(56px,8.6vw,136px);line-height:.92;letter-spacing:-.025em;max-width:none}
+  h1 .line > span{white-space:nowrap}
+  h1 em{font-style:italic;color:var(--spark)}
+  h1 .line{display:block;overflow:hidden}
+  h1 .line > span{display:inline-block;transform:translateY(105%);animation:rise 1s cubic-bezier(.2,.8,.2,1) forwards}
+  h1 .line:nth-child(2) > span{animation-delay:.12s}
+  h1 .line:nth-child(3) > span{animation-delay:.24s}
+  @keyframes rise{to{transform:none}}
+  .hero-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:64px;align-items:end;margin-top:56px}
+  .sub{font-size:22px;line-height:1.4;color:var(--fg);max-width:30ch;text-wrap:pretty}
+  .intro{color:var(--mute);max-width:44ch;margin-top:18px;text-wrap:pretty}
+  .hero-cta{display:flex;gap:12px;margin-top:32px;flex-wrap:wrap}
+
+  .pill-cloud{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+  .pill{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border:1px solid var(--line);border-radius:999px;font-size:15px;color:var(--fg);background:var(--bg);transition:all .2s;opacity:0;animation:fadeIn .6s forwards}
+  .pill:hover{border-color:var(--spark);color:var(--spark)}
+  .pill .spark{font-size:10px;opacity:0;width:0;transition:all .2s}
+  .pill:hover .spark{opacity:1;width:10px}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  /* MARQUEE */
+  .marquee{border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;padding:22px 0;white-space:nowrap}
+  .marquee-track{display:inline-flex;gap:48px;animation:scroll 48s linear infinite;font-family:var(--serif);font-size:44px;line-height:1}
+  .marquee-track span{display:inline-flex;align-items:center;gap:48px}
+  .marquee-track i{color:var(--dim)}
+  .marquee-track .spark{font-size:22px}
+  @keyframes scroll{to{transform:translateX(-50%)}}
+
+  /* SECTIONS */
+  section.block{padding:120px 0}
+  .sec-head{display:grid;grid-template-columns:1fr 1.4fr;gap:64px;align-items:end;margin-bottom:64px}
+  .sec-head .mono{color:var(--spark);display:flex;gap:10px;align-items:center;margin-bottom:20px}
+  h2{font-family:var(--serif);font-weight:400;font-size:clamp(44px,5.4vw,80px);line-height:.98;letter-spacing:-.02em}
+  h2 em{font-style:italic;color:var(--spark)}
+  .sec-head p{color:var(--mute);font-size:19px;max-width:46ch;text-wrap:pretty}
+
+  /* CATEGORY GRID */
+  .cats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-left:1px solid var(--line)}
+  .cat{position:relative;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:28px;display:flex;flex-direction:column;gap:20px;text-align:left;transition:background .25s;min-height:420px}
+  .cat:hover{background:var(--bg2)}
+  .cat-top{display:flex;justify-content:space-between;align-items:center;color:var(--dim)}
+  .cat-top .tag{color:var(--mute);display:flex;gap:6px;align-items:center}
+  .cat-top .tag .spark{font-size:9px}
+  .ph{flex:1;min-height:200px;border-radius:6px;border:1px solid var(--line);
+    background:repeating-linear-gradient(135deg,oklch(0.21 0.009 60) 0 8px,oklch(0.185 0.009 60) 8px 16px);
+    display:flex;align-items:flex-end;padding:12px;color:var(--dim);overflow:hidden;position:relative}
+  .ph::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),oklch(0.80 0.16 62 / .18),transparent 50%);opacity:0;transition:opacity .3s}
+  .cat:hover .ph::after{opacity:1}
+  .cat h3{font-family:var(--serif);font-weight:400;font-size:38px;line-height:1;letter-spacing:-.01em}
+  .cat p{color:var(--mute);font-size:15px;margin-top:6px}
+  .cat-foot{display:flex;justify-content:space-between;align-items:flex-end}
+  .arrow{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;transition:all .25s;flex:none;font-size:18px}
+  .cat:hover .arrow{background:var(--spark);border-color:var(--spark);color:var(--spark-ink);transform:rotate(-45deg)}
+
+  .showcase-note{display:flex;align-items:center;gap:16px;margin-top:40px;color:var(--mute);font-size:15px}
+  .showcase-note .spark{font-size:14px;flex:none}
+
+  /* STEPS */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  .step{border-top:1px solid var(--fg);padding-top:24px}
+  .step .num{font-family:var(--serif);font-style:italic;font-size:88px;line-height:.9;color:var(--spark)}
+  .step h4{font-size:22px;font-weight:500;margin:24px 0 10px;letter-spacing:-.01em}
+  .step p{color:var(--mute);max-width:32ch;text-wrap:pretty}
+
+  /* FORM */
+  .nominate{background:var(--fg);color:var(--spark-ink);border-radius:28px;margin:0 24px;padding:110px 0}
+  .nominate h2 em{color:oklch(0.62 0.17 50)}
+  .nom-grid{display:grid;grid-template-columns:1fr 1.35fr;gap:80px;align-items:start}
+  .nom-side{position:sticky;top:110px}
+  .nom-side .mono{color:oklch(0.55 0.15 50);display:flex;gap:10px;align-items:center;margin-bottom:20px}
+  .nom-side p{color:oklch(0.42 0.015 60);font-size:19px;margin-top:24px;max-width:36ch;text-wrap:pretty}
+  .nom-side .fineprint{font-size:14px;margin-top:40px;padding-top:20px;border-top:1px solid oklch(0.85 0.01 70);max-width:40ch}
+
+  form{display:flex;flex-direction:column;gap:44px}
+  fieldset{border:0;display:flex;flex-direction:column;gap:18px}
+  legend{display:flex;align-items:center;gap:12px;margin-bottom:18px;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:oklch(0.45 0.015 60)}
+  legend b{font-weight:500;color:var(--spark-ink);background:oklch(0.90 0.01 75);border-radius:4px;padding:3px 7px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .field{display:flex;flex-direction:column;gap:8px}
+  .field label{font-size:14px;font-weight:500}
+  .field label span{color:oklch(0.55 0.012 60);font-weight:400}
+  .field input,.field textarea{font:inherit;font-size:17px;color:var(--spark-ink);background:oklch(0.985 0.004 80);border:1px solid oklch(0.86 0.01 70);border-radius:12px;padding:14px 16px;outline:none;transition:border-color .2s, box-shadow .2s}
+  .field textarea{min-height:130px;resize:vertical;line-height:1.45}
+  .field input:focus,.field textarea:focus{border-color:var(--spark-ink);box-shadow:0 0 0 4px oklch(0.80 0.16 62 / .35)}
+  .field.err input,.field.err textarea{border-color:oklch(0.58 0.2 28)}
+  .field .hint{display:flex;justify-content:space-between;font-size:13px;color:oklch(0.55 0.012 60)}
+  .field.err .hint .msg{color:oklch(0.55 0.2 28)}
+
+  .cat-pick{display:flex;flex-wrap:wrap;gap:8px}
+  .cat-pick button{height:42px;padding:0 16px;border-radius:999px;border:1px solid oklch(0.82 0.01 70);font-size:15px;transition:all .15s;display:inline-flex;align-items:center;gap:8px}
+  .cat-pick button:hover{border-color:var(--spark-ink)}
+  .cat-pick button[aria-pressed="true"]{background:var(--spark-ink);color:var(--fg);border-color:var(--spark-ink)}
+  .cat-pick button[aria-pressed="true"]::before{content:"";width:9px;height:9px;background:var(--spark);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
+  .cat-pick.err button{border-color:oklch(0.65 0.17 28)}
+
+  .check{display:flex;gap:12px;align-items:center;font-size:15px;cursor:pointer;user-select:none}
+  .check input{appearance:none;width:22px;height:22px;border-radius:6px;border:1px solid oklch(0.75 0.01 70);background:oklch(0.985 0.004 80);display:grid;place-items:center;cursor:pointer;flex:none}
+  .check input:checked{background:var(--spark-ink);border-color:var(--spark-ink)}
+  .check input:checked::after{content:"";width:10px;height:10px;background:var(--spark);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
+
+  .submit-row{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-top:28px;border-top:1px solid oklch(0.86 0.01 70)}
+  .submit-row small{color:oklch(0.5 0.012 60);font-size:14px;max-width:34ch}
+  .btn-ink{background:var(--spark-ink);color:var(--fg);height:56px;padding:0 30px;font-size:16px}
+  .btn-ink:hover{transform:translateY(-1px)}
+  .btn-ink .spark{font-size:14px}
+
+  .success{display:none;flex-direction:column;align-items:flex-start;gap:24px;padding:40px 0}
+  .success.on{display:flex;animation:fadeIn .6s}
+  .success .big{font-size:72px;animation:spin 1.2s cubic-bezier(.2,.8,.2,1)}
+  @keyframes spin{from{transform:scale(0) rotate(-180deg)}to{transform:none}}
+  .success h3{font-family:var(--serif);font-weight:400;font-size:64px;line-height:1;letter-spacing:-.02em}
+  .success p{color:oklch(0.42 0.015 60);font-size:19px;max-width:40ch}
+  .receipt{width:100%;border:1px dashed oklch(0.78 0.01 70);border-radius:14px;padding:22px 24px;display:grid;grid-template-columns:auto 1fr;gap:10px 28px;font-size:15px}
+  .receipt dt{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:oklch(0.5 0.012 60);padding-top:2px}
+
+  /* CLOSER */
+  .closer{padding:140px 0 60px;text-align:center}
+  .closer h2{font-size:clamp(56px,8vw,128px);max-width:14ch;margin:0 auto}
+  .closer .btn{margin-top:44px;height:56px;padding:0 30px;font-size:16px}
+  footer{border-top:1px solid var(--line);margin-top:120px;padding:28px 0;color:var(--dim)}
+  footer .wrap{display:flex;justify-content:space-between;align-items:center}
+
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+
+  @media (max-width: 960px){
+    .wrap{padding:0 22px}
+    .hero-grid,.sec-head,.nom-grid{grid-template-columns:1fr;gap:36px}
+    .pill-cloud{justify-content:flex-start}
+    .cats{grid-template-columns:1fr 1fr}
+    .steps{grid-template-columns:1fr;gap:48px}
+    .nom-side{position:static}
+    .nav-links a:not(.btn){display:none}
+    .lockup .x,.lockup .partner{display:none}
+    .collab-tag{display:none}
+    .collab-band{grid-template-columns:1fr;gap:20px}
+    .collab-band p{justify-self:start}
+    .cat.cat-other{flex-direction:column;align-items:stretch;gap:20px}
+    .cat.cat-other .cat-top{flex-direction:row;justify-content:space-between}
+    .nominate{margin:0 10px;padding:72px 0}
+  }
+  @media (max-width: 620px){
+    .cats{grid-template-columns:1fr}
+    .row{grid-template-columns:1fr}
+    .submit-row{flex-direction:column;align-items:stretch}
+    .marquee-track{font-size:32px}
+  }
+</style>
+</head>
+<body>
+
+<nav id="nav" data-screen-label="Nav">
+  <div class="wrap">
+    <a href="#top" class="lockup"><span class="brand"><span class="spark"></span>GenSparks</span><span class="x">×</span><span class="partner">Light Works Universe Studios</span></a>
+    <div class="nav-links">
+      <a href="#categories">Categories</a>
+      <a href="#how">How it works</a>
+      <a href="#nominate" class="btn btn-spark">Nominate</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top" data-screen-label="01 Hero">
+  <div class="wrap">
+    <div class="eyebrow mono"><span class="dot"></span>Nominations are open<span class="collab-tag">GenSparks × Light Works Universe Studios</span></div>
+    <h1>
+      <span class="line"><span>Celebrate the</span></span>
+      <span class="line"><span><em>AI work</em> that</span></span>
+      <span class="line"><span>moves you.</span></span>
+    </h1>
+    <div class="hero-grid">
+      <div>
+        <p class="sub">Film, music, code, design, art, audio, games, education — if AI made it possible, it belongs here.</p>
+        <p class="intro">Know someone building something remarkable? Submit their name and project, and help put it in front of the GenSparks community.</p>
+        <div class="hero-cta">
+          <a href="#nominate" class="btn btn-spark">Submit a nomination <span aria-hidden="true">→</span></a>
+          <a href="#categories" class="btn btn-ghost">Browse categories</a>
+        </div>
+      </div>
+      <div class="pill-cloud" id="heroPills"></div>
+    </div>
+  </div>
+</header>
+
+<div class="marquee" aria-hidden="true"><div class="marquee-track" id="marquee"></div></div>
+
+<div class="wrap" data-screen-label="01b Collaboration">
+  <div class="collab-band reveal">
+    <div class="mono" style="color:var(--spark)">In collaboration</div>
+    <div class="names"><span>GenSparks</span><span class="x">×</span><i>Light Works Universe Studios</i></div>
+    <p>Presented together to find, celebrate and introduce the creators shaping what AI makes possible.</p>
+  </div>
+</div>
+
+<section class="block" id="categories" data-screen-label="02 Categories">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <div class="mono"><span class="spark" style="font-size:12px"></span>Ten categories</div>
+        <h2>Made with AI.<br><em>Made in GenSparks.</em></h2>
+      </div>
+      <p>Every project here was created — or can be used — inside GenSparks. So this page is also a showcase of what the platform makes possible. Pick a category to start a nomination.</p>
+    </div>
+    <div class="cats" id="cats"></div>
+    <div class="showcase-note reveal"><span class="spark"></span>Featured nominees get a spot in this showcase and an introduction to the GenSparks community.</div>
+  </div>
+</section>
+
+<section class="block" id="how" data-screen-label="03 How it works" style="padding-top:40px">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <div class="mono"><span class="spark" style="font-size:12px"></span>How it works</div>
+        <h2>From your nomination<br>to <em>the spotlight.</em></h2>
+      </div>
+      <p>Anyone can nominate, and you can nominate yourself. It takes about two minutes.</p>
+    </div>
+    <div class="steps">
+      <div class="step reveal"><div class="num">01</div><h4>Nominate</h4><p>Tell us who made it, link the project, and say in a sentence or two why it moves you.</p></div>
+      <div class="step reveal"><div class="num">02</div><h4>We review</h4><p>The GenSparks team looks at every nomination and contacts the creators we'd like to feature.</p></div>
+      <div class="step reveal"><div class="num">03</div><h4>Featured</h4><p>Selected creators go into the showcase and get introduced to the GenSparks community.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="nominate" id="nominate" data-screen-label="04 Nomination form">
+  <div class="wrap">
+    <div class="nom-grid">
+      <div class="nom-side">
+        <div class="mono"><span class="spark" style="font-size:12px"></span>Submit a nomination</div>
+        <h2>Who should the<br>world <em>meet?</em></h2>
+        <p>Point us to the creator and the work. We'll handle the introductions.</p>
+        <p class="fineprint">We'll only contact the creator if their project is selected. Your email is used solely to update you on the nomination.</p>
+      </div>
+
+      <div>
+        <form id="form" novalidate>
+          <fieldset>
+            <legend><b>01</b>The work</legend>
+            <div class="field" id="f-cat">
+              <label>Category</label>
+              <div class="cat-pick" id="catPick" role="group" aria-label="Category"></div>
+              <div class="hint"><span class="msg"></span></div>
+            </div>
+            <div class="field other-field" id="f-other">
+              <label for="otherCat">What kind of work is it?</label>
+              <input id="otherCat" name="otherCat" placeholder="e.g. Fashion, architecture, science, robotics">
+              <div class="hint"><span class="msg"></span></div>
+            </div>
+            <div class="row">
+              <div class="field" id="f-project">
+                <label for="project">Project name</label>
+                <input id="project" name="project" placeholder="e.g. Tidewater">
+                <div class="hint"><span class="msg"></span></div>
+              </div>
+              <div class="field" id="f-link">
+                <label for="link">Link to the work</label>
+                <input id="link" name="link" placeholder="https://">
+                <div class="hint"><span class="msg"></span></div>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend><b>02</b>The creator</legend>
+            <div class="row">
+              <div class="field" id="f-creator">
+                <label for="creator">Creator name</label>
+                <input id="creator" name="creator" placeholder="Person or team">
+                <div class="hint"><span class="msg"></span></div>
+              </div>
+              <div class="field">
+                <label for="handle">Where to find them <span>(optional)</span></label>
+                <input id="handle" name="handle" placeholder="@handle or website">
+              </div>
+            </div>
+            <label class="check"><input type="checkbox" id="self"> This is my own work</label>
+          </fieldset>
+
+          <fieldset>
+            <legend><b>03</b>Why it moves you</legend>
+            <div class="field" id="f-why">
+              <label for="why">In a sentence or two</label>
+              <textarea id="why" name="why" maxlength="400" placeholder="What made you stop scrolling?"></textarea>
+              <div class="hint"><span class="msg"></span><span id="count">0 / 400</span></div>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend><b>04</b>About you</legend>
+            <div class="row">
+              <div class="field" id="f-name">
+                <label for="name">Your name</label>
+                <input id="name" name="name">
+                <div class="hint"><span class="msg"></span></div>
+              </div>
+              <div class="field" id="f-email">
+                <label for="email">Your email</label>
+                <input id="email" name="email" type="email" placeholder="you@domain.com">
+                <div class="hint"><span class="msg"></span></div>
+              </div>
+            </div>
+          </fieldset>
+
+          <input type="text" id="hp_field" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+          <p id="sendErr" role="alert" style="display:none;color:#D8402E;font-size:15px;margin:0 0 16px">Sorry, your nomination didn't go through. Please check your connection and try again in a moment.</p>
+          <div class="submit-row">
+            <small>By submitting, you confirm the details are accurate to the best of your knowledge.</small>
+            <button type="submit" class="btn btn-ink"><span class="spark"></span>Send nomination</button>
+          </div>
+        </form>
+
+        <div class="success" id="success">
+          <span class="spark big"></span>
+          <h3>Nomination received.</h3>
+          <p id="successMsg">Thank you for putting great work forward. We'll be in touch if it's selected.</p>
+          <dl class="receipt" id="receipt"></dl>
+          <button class="btn btn-ink" id="again"><span class="spark"></span>Nominate someone else</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="closer" data-screen-label="05 Closer">
+  <div class="wrap reveal">
+    <h2>Somebody out there made something <em>remarkable.</em></h2>
+    <a href="#nominate" class="btn btn-spark">Nominate them <span aria-hidden="true">→</span></a>
+  </div>
+  <footer>
+    <div class="wrap">
+      <a href="#top" class="lockup" style="color:var(--fg)"><span class="brand"><span class="spark"></span>GenSparks</span><span class="x">×</span><span class="partner">Light Works Universe Studios</span></a>
+      <span class="mono">AI Nominations · 2026</span>
+    </div>
+  </footer>
+</section>
+
+<script>
+const CATS = [
+  ["Film and Video","Shorts, trailers, music videos","film still"],
+  ["Music","Tracks, scores, full albums","cover art"],
+  ["Content Creation","Series, channels, newsletters","channel frame"],
+  ["Coding","Tools, agents, open-source projects","code / product shot"],
+  ["Web and App Design","Sites, apps, interfaces","interface screenshot"],
+  ["AI Art","Illustration, photography, installations","artwork"],
+  ["Voice and Audio","Podcasts, voice work, sound design","waveform / cover"],
+  ["Game Design","Games, worlds, interactive stories","gameplay still"],
+  ["Education","Courses, tutors, explainers","lesson frame"],
+  ["Other","If AI made it possible and it doesn't fit a box, nominate it anyway.",""],
+];
+let selected = null;
+
+// hero pills
+const hp = document.getElementById('heroPills');
+CATS.forEach(([n],i)=>{
+  const b=document.createElement('button');
+  b.className='pill'; b.style.animationDelay=(0.5+i*0.06)+'s';
+  b.innerHTML=`<span class="spark"></span>${n}`;
+  b.onclick=()=>pickAndGo(n);
+  hp.appendChild(b);
+});
+
+// marquee
+const mq=document.getElementById('marquee');
+const seq=CATS.map(([n],i)=>`<span>${i%2?'<i>'+n+'</i>':n}<span class="spark"></span></span>`).join('');
+mq.innerHTML=seq+seq;
+
+// category cards
+const cg=document.getElementById('cats');
+CATS.forEach(([n,d,ph],i)=>{
+  const b=document.createElement('button');
+  b.className='cat reveal'+(n==='Other'?' cat-other':'');
+  b.innerHTML = n==='Other' ? `
+    <div class="cat-top mono"><span>${String(i+1).padStart(2,'0')}</span><span class="tag"><span class="spark"></span>Open category</span></div>
+    <div class="cat-foot"><div><h3>Something <em>else</em> entirely</h3><p>${d}</p></div><span class="arrow">→</span></div>` : `
+    <div class="cat-top mono"><span>${String(i+1).padStart(2,'0')}</span><span class="tag"><span class="spark"></span>Built in GenSparks</span></div>
+    <div class="ph"><span class="mono" style="font-size:11px">[ featured nominee — ${ph} ]</span></div>
+    <div class="cat-foot"><div><h3>${n}</h3><p>${d}</p></div><span class="arrow">→</span></div>`;
+  b.addEventListener('mousemove',e=>{
+    const ph=b.querySelector('.ph'),r=ph.getBoundingClientRect();
+    ph.style.setProperty('--mx',(e.clientX-r.left)+'px');ph.style.setProperty('--my',(e.clientY-r.top)+'px');
+  });
+  b.onclick=()=>pickAndGo(n);
+  cg.appendChild(b);
+});
+
+// form category picker
+const cp=document.getElementById('catPick');
+CATS.forEach(([n])=>{
+  const b=document.createElement('button');
+  b.type='button'; b.textContent=n; b.setAttribute('aria-pressed','false');
+  b.onclick=()=>setCat(n);
+  cp.appendChild(b);
+});
+function setCat(n){
+  selected=n;
+  [...cp.children].forEach(b=>b.setAttribute('aria-pressed',b.textContent===n));
+  clearErr('f-cat'); cp.classList.remove('err');
+  document.getElementById('f-other').classList.toggle('on',n==='Other');
+}
+function pickAndGo(n){
+  setCat(n);
+  const y=document.getElementById('nominate').getBoundingClientRect().top+window.scrollY-20;
+  window.scrollTo({top:y,behavior:'smooth'});
+  setTimeout(()=>document.getElementById('project').focus({preventScroll:true}),700);
+}
+
+// self-nomination
+const self=document.getElementById('self');
+self.onchange=()=>{
+  const c=document.getElementById('creator'),nm=document.getElementById('name');
+  if(self.checked && nm.value && !c.value) c.value=nm.value;
+};
+
+// counter
+const why=document.getElementById('why'),count=document.getElementById('count');
+why.oninput=()=>{count.textContent=why.value.length+' / 400'; clearErr('f-why')};
+document.getElementById('otherCat').addEventListener('input',()=>clearErr('f-other'));
+['project','link','creator','name','email'].forEach(id=>document.getElementById(id).addEventListener('input',()=>clearErr('f-'+id)));
+
+function setErr(id,msg){const f=document.getElementById(id);f.classList.add('err');f.querySelector('.msg').textContent=msg}
+function clearErr(id){const f=document.getElementById(id);f.classList.remove('err');f.querySelector('.msg').textContent=''}
+
+const ENDPOINT='https://formsubmit.co/ajax/tkophotography2004@gmail.com';
+let sending=false;
+const form=document.getElementById('form'),success=document.getElementById('success');
+form.onsubmit=e=>{
+  e.preventDefault();
+  const v=id=>document.getElementById(id).value.trim();
+  let ok=true,first=null;
+  const fail=(id,msg,el)=>{setErr(id,msg);ok=false;first=first||el};
+  if(!selected){fail('f-cat','Pick a category',cp);cp.classList.add('err')}
+  if(selected==='Other' && !v('otherCat')) fail('f-other','Tell us the kind of work',document.getElementById('otherCat'));
+  if(!v('project')) fail('f-project','Add the project name',document.getElementById('project'));
+  if(!/^(https?:\/\/)?[\w-]+(\.[\w-]+)+\S*$/i.test(v('link'))) fail('f-link','Add a valid link',document.getElementById('link'));
+  if(!v('creator')) fail('f-creator','Who made it?',document.getElementById('creator'));
+  if(v('why').length<10) fail('f-why','Tell us a little more',why);
+  if(!v('name')) fail('f-name','Add your name',document.getElementById('name'));
+  if(!/^\S+@\S+\.\S+$/.test(v('email'))) fail('f-email','Add a valid email',document.getElementById('email'));
+  if(!ok){ const y=first.getBoundingClientRect().top+window.scrollY-140; window.scrollTo({top:y,behavior:'smooth'}); return; }
+  if(sending) return;
+  if(document.getElementById('hp_field').value) return;
+
+  const catVal=selected==='Other'?'Other: '+v('otherCat'):selected;
+  const payload={
+    _subject:'New AI nomination: '+v('project')+' ('+catVal+')',
+    _template:'table',
+    _captcha:'false',
+    _replyto:v('email'),
+    'Category':catVal,
+    'Project name':v('project'),
+    'Link':v('link'),
+    'Creator':v('creator'),
+    'Where to find them':v('handle')||'(not given)',
+    'Own work (self-nomination)':self.checked?'Yes':'No',
+    'Why it moves you':v('why'),
+    'Nominator name':v('name'),
+    'Nominator email':v('email'),
+    email:v('email')
+  };
+  const btn=form.querySelector('button[type=submit]'),btnHTML=btn.innerHTML,errEl=document.getElementById('sendErr');
+  errEl.style.display='none'; sending=true; btn.disabled=true; btn.style.opacity='.6';
+  btn.innerHTML='<span class="spark"></span>Sending…';
+  fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)})
+    .then(r=>r.json().catch(()=>({})).then(j=>{ if(!r.ok || String(j.success)==='false') throw new Error(j.message||('HTTP '+r.status)); }))
+    .then(()=>{
+      const rows=[["Category",catVal],["Project",v('project')],["Creator",v('creator')+(self.checked?' (self-nominated)':'')],["Link",v('link')]];
+      document.getElementById('receipt').innerHTML=rows.map(([k,x])=>`<dt>${k}</dt><dd>${x.replace(/</g,'&lt;')}</dd>`).join('');
+      document.getElementById('successMsg').textContent = self.checked
+        ? "Thanks for sharing your work. We'll be in touch if it's selected for the showcase."
+        : `Thanks for putting ${v('creator')} forward. We'll reach out to them if the work is selected.`;
+      form.style.display='none'; success.classList.add('on');
+      const y=document.getElementById('nominate').getBoundingClientRect().top+window.scrollY;
+      window.scrollTo({top:y,behavior:'smooth'});
+    })
+    .catch(()=>{
+      errEl.style.display='block';
+    })
+    .finally(()=>{ sending=false; btn.disabled=false; btn.style.opacity=''; btn.innerHTML=btnHTML; });
+};
+document.getElementById('again').onclick=()=>{
+  form.reset(); selected=null; [...cp.children].forEach(b=>b.setAttribute('aria-pressed','false'));
+  document.getElementById('f-other').classList.remove('on');
+  count.textContent='0 / 400'; success.classList.remove('on'); form.style.display='';
+};
+
+// nav border + reveal
+const nav=document.getElementById('nav');
+addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>10),{passive:true});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach((el,i)=>{el.style.transitionDelay=(el.classList.contains('cat')?(i%3)*80:0)+'ms';io.observe(el)});
+</script>
+</body>
+</html>
